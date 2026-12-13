@@ -42,3 +42,17 @@ Replication and directory-service changes can affect the entire domain. Run targ
 ## Author
 
 Dewald Pretorius — L2 IT Support Engineer
+
+## Advanced domain health
+
+```powershell
+.\Invoke-AdvancedADHealth.ps1 -Server dc01.contoso.example -OutputPath C:\SecureReports -IncludeSpnAudit
+```
+
+Trusts, site topology, DNS SRV, TCP reachability, replication failures, DFS directory metadata and repadmin backup metadata. Optional domain ACL, duplicate SPNs, DHCP scopes and Windows LAPS extended-rights inventory. TCP results do not validate LDAP bind or TLS certificates; DFS and backup metadata do not verify replication or restore readiness. SPN scan is domain scoped; ACL and LAPS inventory are not effective-access calculations.
+
+Requires Windows PowerShell 5.1, RSAT ActiveDirectory and appropriate read permissions; optional checks may require additional Microsoft modules. Reports contain sensitive directory metadata; use an access-controlled local output folder and do not commit reports. The script returns exit code 2 if a collected check errors; terminating prerequisites fail separately. `Collected` means evidence was retrieved, not that a check passed. Omitted optional checks are not assessed. Existing audit and repair entry points are unchanged.
+
+Design inspiration: [ADEssentials](https://github.com/EvotecIT/ADEssentials). This implementation uses native Microsoft cmdlets; no upstream source or automatic third-party installation is included.
+
+Validation: run in an authorised Windows AD lab with a reachable DC and repeat with denied access/unreachable DC. Review partial error reporting and confirm no directory changes. Live AD validation is required before production use.
